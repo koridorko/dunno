@@ -4,12 +4,13 @@ package lexer
 type TokenType int
 
 const (
+	/// those 2 will have pretty weird states
 	TOKEN_TYPE_IDENTIFIER TokenType = iota
 	TOKEN_TYPE_KEYWORD
 
 	TOKEN_TYPE_STRING        // String
 	TOKEN_TYPE_STRING_LENGTH // "#"
-	TOKEN_TYPE_NUMBER        // Integer
+	TOKEN_TYPE_INTEGER       // Integer
 	TOKEN_TYPE_NUMBER_DOUBLE // Double
 	TOKEN_TYPE_BOOLEAN       // Boolean
 
@@ -67,10 +68,11 @@ const (
 
 type TokenValue struct {
 	// INFO: it would be great to use union, but I think for now we can have all the values, and
-	// there will be method get_value(), which will return correct value, depending on tokenType
+	// access them depending on tokenType
 	Int     int
 	Double  float64
 	Str     string
+	Bool    bool
 	KeyWord KeywordType
 }
 
@@ -79,4 +81,42 @@ type TokenValue struct {
 type Token struct {
 	Type TokenType
 	Val  TokenValue
+	// line number where token lives in source code
+	// useful for later error exits
+	Line int
 }
+
+type FSMState int
+
+// INFO: those are states of the FSM implemented as switch
+// providing lexical analysis for our language
+// I just made teal a bit simpler (no exponential doubles, no block comments...)
+const (
+	STATE_START FSMState = iota
+	STATE_KEYWORD_IDENTIF
+	STATE_STRING_START
+	STATE_STRING_END
+
+	STATE_INT
+	STATE_DOT
+	STATE_DOUBLE
+
+	STATE_COMMENT
+
+	STATE_MINUS
+	STATE_DIVIDE
+	STATE_INT_DIVIDE
+
+	STATE_ASSIGN
+
+	STATE_TILDE
+	STATE_EQUAL
+	STATE_NOT_EQUAL
+	STATE_LESS_THEN
+	STATE_LESS_EQUAL_THEN
+	STATE_GREATER_THEN
+	STATE_GREATER_EQUAL_THEN
+
+	STATE_LEFT_BRACKET
+	STATE_RIGHT_BRACKET
+)
