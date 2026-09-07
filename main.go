@@ -5,4 +5,6 @@ import (
 )
 
 func main() {
+	var tokens []lexer.Token
+
 }

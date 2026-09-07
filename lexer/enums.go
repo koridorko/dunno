@@ -28,11 +28,13 @@ const (
 	TOKEN_TYPE_GREATER_THAN       // ">"
 	TOKEN_TYPE_GREATER_EQUAL_THAN // ">="
 
-	TOKEN_TYPE_LEFT_BRACKET  // "("
-	TOKEN_TYPE_RIGHT_BRACKET // ")"
-	TOKEN_TYPE_COLON         // ":"
-	TOKEN_TYPE_CONCAT        // ".."
-	TOKEN_TYPE_COMMA         // ","
+	TOKEN_TYPE_LEFT_BRACKET      // "("
+	TOKEN_TYPE_RIGHT_BRACKET     // ")"
+	TOKEN_TYPE_LEFT_ARR_BRACKET  //"["
+	TOKEN_TYPE_RIGHT_ARR_BRACKET //"]"
+	TOKEN_TYPE_COLON             // ":"
+	TOKEN_TYPE_CONCAT            // ".."
+	TOKEN_TYPE_COMMA             // ","
 
 	TOKEN_TYPE_EOL // End of line
 	TOKEN_TYPE_EOF // End of file
@@ -52,8 +54,7 @@ const (
 	KEYWORD_TYPE_INTERGER
 	KEYWORD_TYPE_LOCAL
 	KEYWORD_TYPE_NIL
-	KEYWORD_TYPE_NUMBER
-	KEYWORD_TYPE_REQUIRE
+	KEYWORD_TYPE_DOUBLE
 	KEYWORD_TYPE_RETURN
 	KEYWORD_TYPE_STRING
 	KEYWORD_TYPE_THEN
@@ -66,6 +67,23 @@ const (
 	KEYWORD_TYPE_FALSE
 )
 
+var KewordMap = map[string]KeywordType{
+	"do":       KEYWORD_TYPE_DO,
+	"else":     KEYWORD_TYPE_ELSE,
+	"end":      KEYWORD_TYPE_END,
+	"function": KEYWORD_TYPE_FUNCTION,
+	"global":   KEYWORD_TYPE_GLOBAL,
+	"if":       KEYWORD_TYPE_IF,
+	"integer":  KEYWORD_TYPE_INTERGER,
+	"local":    KEYWORD_TYPE_LOCAL,
+	"nil":      KEYWORD_TYPE_NIL,
+	"double":   KEYWORD_TYPE_DOUBLE,
+	"return":   KEYWORD_TYPE_RETURN,
+	"string":   KEYWORD_TYPE_STRING,
+	"then":     KEYWORD_TYPE_THEN,
+	"while":    KEYWORD_TYPE_WHILE,
+}
+
 type TokenValue struct {
 	// INFO: it would be great to use union, but I think for now we can have all the values, and
 	// access them depending on tokenType
@@ -74,6 +92,7 @@ type TokenValue struct {
 	Str     string
 	Bool    bool
 	KeyWord KeywordType
+	Name    string // this is name of the identifier
 }
 
 // INFO: as we will do the scanning, we will emmit tokens with values and types, from which
@@ -94,8 +113,7 @@ type FSMState int
 const (
 	STATE_START FSMState = iota
 	STATE_KEYWORD_IDENTIF
-	STATE_STRING_START
-	STATE_STRING_END
+	STATE_STRING
 
 	STATE_INT
 	STATE_DOT
@@ -110,7 +128,6 @@ const (
 	STATE_ASSIGN
 
 	STATE_TILDE
-	STATE_EQUAL
 	STATE_NOT_EQUAL
 	STATE_LESS_THEN
 	STATE_LESS_EQUAL_THEN
